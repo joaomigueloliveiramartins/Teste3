@@ -1,0 +1,48 @@
+name: Teste3
+
+on:
+  workflow_dispatch:
+    inputs:
+      duracao:
+        description: 'Tempo ativo (ex: 30m, 1h, 2h)'
+        required: true
+        default: '1h'
+
+jobs:
+  iniciar-vm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Verificar especificacoes da maquina
+        run: |
+          echo "=== Informacoes do PC Virtual ==="
+          uname -a
+          lscpu | grep "Model name"
+          free -h
+          df -h /
+
+      - name: Atualizar sistema e instalar utilitarios
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y htop curl wget neofetch
+
+      - name: Exibir resumo do sistema
+        run: |
+          neofetch
+
+      - name: Iniciar terminal remoto via Tmate
+        uses: mxschmitt/action-tmate@v3
+        with:
+          limit-access-to-actor: true
+
+      - name: Manter sessao ativa
+        run: |
+          echo "PC Virtual ativo por ${{ github.event.inputs.duracao }}"
+          sleep ${{ github.event.inputs.duracao }}
+
+      - name: Finalizar ambiente
+        if: always()
+        run: |
+          echo "Encerrando sessao do PC Virtual..."
+          echo "Concluido."
